@@ -1,0 +1,10 @@
+﻿# OS / editor noise
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+
+# Local scratch files
+*.log
+.env
+.env.*

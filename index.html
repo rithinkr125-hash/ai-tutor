@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Tutor – Personalized Learning</title>
+<style>
+:root{--bg:#f5f1ea;--card:#fffdf9;--tx:#13201e;--mut:#6b7774;--pri:#0f766e;--pri3:#14b8a6;--pri2:#e3f1ee;--on:#fff;--acc:#e8a317;--bd:#e6e0d4;--ok:#15803d;--bad:#c2410c;--okb:#e6f4ea;--badb:#fdeee6;--sh:0 8px 30px rgba(19,32,30,.08);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1413;--card:#112120;--tx:#e9f3f1;--mut:#8ea8a3;--pri:#2dd4bf;--pri3:#5eead4;--pri2:#16302d;--on:#04201c;--acc:#fbbf24;--bd:#1f3532;--ok:#4ade80;--bad:#fb923c;--okb:#10301f;--badb:#3a1d10;--sh:0 8px 30px rgba(0,0,0,.35)}}
+:root[data-theme="dark"]{--bg:#0a1413;--card:#112120;--tx:#e9f3f1;--mut:#8ea8a3;--pri:#2dd4bf;--pri3:#5eead4;--pri2:#16302d;--on:#04201c;--acc:#fbbf24;--bd:#1f3532;--ok:#4ade80;--bad:#fb923c;--okb:#10301f;--badb:#3a1d10;--sh:0 8px 30px rgba(0,0,0,.35)}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:background .4s,color .4s}
+h2{font:600 30px/1.2 "Iowan Old Style","Palatino Linotype",Georgia,serif;letter-spacing:-.01em;margin:0 0 4px}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleX(0)}}@keyframes ring{from{stroke-dashoffset:113.1}}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes pulse{50%{transform:scale(1.025)}}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes float{to{transform:translate(60px,40px) scale(1.15)}}@keyframes dot{40%{transform:translateY(-5px);opacity:1}}
+@keyframes bounce{0%{transform:scale(.3)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 18px;background:linear-gradient(135deg,var(--pri),var(--pri3));color:var(--on);font-weight:600;transition:transform .2s,box-shadow .2s,background .2s}
+button:hover{transform:translateY(-2px);box-shadow:0 8px 20px color-mix(in srgb,var(--pri) 35%,transparent)}button:active{transform:scale(.96)}
+button.g{background:var(--pri2);color:var(--pri)}button.o{background:none;border:1px solid var(--bd);color:var(--tx)}button.g:hover,button.o:hover{box-shadow:none;background:var(--pri2)}
+input,select,textarea{font:inherit;width:100%;resize:vertical;padding:12px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);transition:border .2s,box-shadow .2s;outline:0}
+input:focus,select:focus,textarea:focus{border-color:var(--pri);box-shadow:0 0 0 4px color-mix(in srgb,var(--pri) 18%,transparent)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:22px;box-shadow:var(--sh);transition:transform .3s,box-shadow .3s}
+.grid .card:hover{transform:translateY(-4px)}
+#auth{position:relative;overflow:hidden;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+#auth::before,#auth::after{content:"";position:absolute;width:420px;height:420px;border-radius:50%;filter:blur(80px);opacity:.4;animation:float 14s ease-in-out infinite alternate}
+#auth::before{background:var(--pri3);top:-120px;left:-100px}#auth::after{background:var(--acc);bottom:-140px;right:-100px;animation-delay:-7s}
+#auth .card{position:relative;z-index:1;width:100%;max-width:410px;display:grid;gap:12px;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--card) 85%,transparent);animation:up .8s both}
+.logo{font-weight:800;font-size:20px;color:var(--pri)}.mut{color:var(--mut);font-size:13px}.err{color:var(--bad);font-size:13px;min-height:18px}
+#app{display:none;min-height:100vh}
+nav{position:fixed;z-index:5;left:0;right:0;bottom:0;display:flex;justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--bd)}
+nav .logo{display:none}nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;color:var(--mut);padding:6px 2px;font-size:11px;box-shadow:none}
+nav button:hover{background:var(--pri2);color:var(--pri)}nav button.on{background:var(--pri2);color:var(--pri)}nav i{font-size:18px;font-style:normal}
+main{max-width:940px;margin:0 auto;padding:24px 18px 100px}
+#main>*{animation:up .6s cubic-bezier(.2,.8,.2,1) both}#main>:nth-child(2){animation-delay:.08s}#main>:nth-child(3){animation-delay:.16s}#main>:nth-child(4){animation-delay:.24s}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:20px 0}.grid>*{animation:up .6s cubic-bezier(.2,.8,.2,1) both}
+.grid>:nth-child(2){animation-delay:.1s}.grid>:nth-child(3){animation-delay:.2s}.grid>:nth-child(4){animation-delay:.3s}
+.stat b{display:block;font-size:28px;font-family:Georgia,serif}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.ring{flex:none}.rb,.rf{fill:none;stroke-width:4}.rb{stroke:var(--bd)}.rf{stroke:var(--acc);stroke-linecap:round;stroke-dasharray:113.1;stroke-dashoffset:var(--o);transform:rotate(-90deg);transform-origin:center;animation:ring 1.4s .3s cubic-bezier(.2,.8,.2,1) backwards}
+#log{height:380px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px;scroll-behavior:auto}
+.m{max-width:82%;padding:11px 15px;border-radius:16px;white-space:pre-wrap;animation:pop .4s cubic-bezier(.34,1.56,.64,1)}
+.m.u{align-self:flex-end;background:linear-gradient(135deg,var(--pri),var(--pri3));color:var(--on);border-bottom-right-radius:4px}.m.b{align-self:flex-start;background:var(--pri2);border-bottom-left-radius:4px}
+.dots b{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--pri);opacity:.4;animation:dot 1s infinite}.dots b:nth-child(2){animation-delay:.15s}.dots b:nth-child(3){animation-delay:.3s}
+.send{display:flex;gap:8px;margin-top:12px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.chips button{font-size:13px;padding:6px 14px;border-radius:99px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin-top:10px;background:var(--card);color:var(--tx);border:1px solid var(--bd);box-shadow:none}
+.opt:hover{transform:translateX(6px);border-color:var(--pri);box-shadow:none}.opt.ok{background:var(--okb);border-color:var(--ok);animation:pulse .5s}.opt.no{background:var(--badb);border-color:var(--bad);animation:shake .4s}
+kbd{font:600 12px system-ui;background:var(--pri2);color:var(--pri);border-radius:6px;padding:2px 8px}
+.bar{height:10px;background:var(--pri2);border-radius:6px;overflow:hidden;margin:6px 0 16px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pri),var(--pri3));border-radius:6px;transform-origin:left;animation:grow 1.1s cubic-bezier(.2,.8,.2,1) backwards}
+.trophy{font-size:48px;animation:bounce .8s cubic-bezier(.34,1.56,.64,1)}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px 8px;border-bottom:1px solid var(--bd)}
+#toast{position:fixed;bottom:90px;left:50%;transform:translate(-50%,20px) scale(.9);background:var(--tx);color:var(--bg);padding:10px 20px;border-radius:99px;opacity:0;transition:.4s cubic-bezier(.34,1.56,.64,1);pointer-events:none;z-index:9}#toast.s{opacity:1;transform:translate(-50%,0)}
+@media(min-width:820px){#app{padding-left:230px}nav{top:0;right:auto;width:230px;flex-direction:column;justify-content:flex-start;gap:4px;padding:28px 14px;border-top:0;border-right:1px solid var(--bd)}
+nav .logo{display:block;margin:0 0 24px 12px;font-size:22px}nav button{flex:none;flex-direction:row;gap:12px;font-size:15px;padding:12px 14px;text-align:left}nav button.on{box-shadow:inset 3px 0 0 var(--pri)}nav #th{margin-top:auto}main{padding:44px 40px 60px}#toast{bottom:30px}}
+.m pre,.ans pre{white-space:pre;overflow-x:auto;background:var(--bg);padding:10px 12px;border-radius:10px;margin:8px 0;font-size:13px}
+.m code,.ans code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}.ans{white-space:pre-wrap}
+.h{display:block;font:600 17px Georgia,serif;margin-top:8px;color:var(--pri)}textarea{display:block}
+.fc{perspective:900px;height:150px;cursor:pointer}.fi{position:relative;height:100%;transition:transform .7s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}.fc.flip .fi{transform:rotateY(180deg)}
+.ff,.fb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--bd);background:var(--card);box-shadow:var(--sh);font-size:14px}.fb{transform:rotateY(180deg);background:var(--pri2)}
+.m.old{animation:none}.m.live{box-shadow:0 0 0 2px color-mix(in srgb,var(--pri) 22%,transparent);animation:glow 1.8s ease-in-out infinite}
+.live::after{content:"";display:inline-block;width:8px;height:15px;margin-left:3px;vertical-align:-2px;border-radius:3px;background:var(--pri);animation:caret 1s ease-in-out infinite}
+@keyframes caret{50%{opacity:.15}}@keyframes glow{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--pri) 8%,transparent)}}
+.hi{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;cursor:pointer;transition:background .2s,transform .2s}.hi:hover{background:var(--pri2);transform:translateX(4px)}.hi.cur{background:var(--pri2);box-shadow:inset 3px 0 0 var(--pri)}.hi button{padding:6px 10px;flex:none}
+.c{position:relative;animation:drop .55s cubic-bezier(.22,1,.36,1) backwards}
+@keyframes drop{from{opacity:0;top:-.5em;filter:blur(2px)}to{opacity:1;top:0;filter:blur(0)}}
+@media(max-width:819px){#th span,#lo span{display:none}}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="auth"><div class="card">
+ <div class="logo">🎓 AI Tutor</div><div class="mut">Personalized, adaptive learning powered by LLMs</div>
+ <h2 id="at">Welcome back</h2>
+ <input id="nm" placeholder="Full name" style="display:none">
+ <input id="em" type="email" placeholder="Email">
+ <input id="pw" type="password" placeholder="Password">
+ <div class="err" id="er"></div>
+ <button id="go">Log in</button>
+ <button class="g" id="sw">New here? Create an account</button>
+ <button class="o" id="demo">Try demo account</button>
+</div></div>
+
+<div id="app">
+ <nav><span class="logo">🎓 AI Tutor</span>
+  <button data-v="dash" class="on"><i>🏠</i><span>Dashboard</span></button><button data-v="chat"><i>💬</i><span>Ask Tutor</span></button><button data-v="quiz"><i>🎯</i><span>Quiz</span></button><button data-v="lab"><i>🧪</i><span>Study Lab</span></button><button data-v="hist"><i>🕘</i><span>History</span></button><button data-v="prog"><i>📈</i><span>Progress</span></button>
+  <button id="th" title="Toggle theme"><i>🌓</i><span>Theme</span></button><button id="lo"><i>🚪</i><span>Logout</span></button></nav>
+ <main id="main"></main>
+</div>
+<div id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const QB={
+Python:[
+{q:"Which keyword defines a function in Python?",o:["func","def","define","lambda"],a:1,e:"Functions are declared with def name(params):."},
+{q:"What does len([1,2,3]) return?",o:["2","3","4","Error"],a:1,e:"len counts the items in the list: 3."},
+{q:"Which of these is immutable?",o:["list","dict","set","tuple"],a:3,e:"Tuples cannot be changed after creation."},
+{q:"What is [x*x for x in range(3)]?",o:["[0,1,4]","[1,4,9]","[0,1,2]","[1,2,3]"],a:0,e:"range(3) gives 0,1,2 and each is squared."}],
+"Data Structures":[
+{q:"Which structure follows LIFO?",o:["Queue","Stack","Array","Graph"],a:1,e:"A stack removes the most recently added item first."},
+{q:"Time complexity of binary search?",o:["O(n)","O(log n)","O(n²)","O(1)"],a:1,e:"Each step halves the search space."},
+{q:"Which structure follows FIFO?",o:["Stack","Tree","Queue","Heap"],a:2,e:"A queue serves the oldest item first."},
+{q:"Worst-case time of bubble sort?",o:["O(n log n)","O(n)","O(log n)","O(n²)"],a:3,e:"Nested passes compare adjacent pairs: O(n²)."}],
+"SQL & DBMS":[
+{q:"Which statement retrieves rows from a table?",o:["GET","SELECT","FETCH","OPEN"],a:1,e:"SELECT queries data."},
+{q:"A primary key…",o:["Can repeat","Can be NULL","Uniquely identifies each row","Is always text"],a:2,e:"It must be unique and non-null."},
+{q:"Which JOIN returns only matching rows?",o:["LEFT JOIN","INNER JOIN","FULL JOIN","CROSS JOIN"],a:1,e:"INNER JOIN keeps rows with matches in both tables."},
+{q:"Which clause filters groups?",o:["WHERE","ORDER BY","HAVING","LIMIT"],a:2,e:"HAVING filters after GROUP BY; WHERE filters rows before."}]};
+const TOPICS=Object.keys(QB);
+const KB=[
+{k:["function","def ","parameter"],tp:"Python",t:"A function is a reusable block of code. In Python:\n\ndef greet(name):\n    return 'Hello ' + name\n\nCall it with greet('Asha'). Functions make code shorter, testable and easier to maintain."},
+{k:["list","tuple","mutable"],tp:"Python",t:"Lists are mutable (you can add/change items), tuples are immutable. Use a list for collections that change and a tuple for fixed data such as coordinates."},
+{k:["loop","for ","while"],tp:"Python",t:"'for' loops iterate over a sequence (for i in range(5)), while 'while' loops repeat as long as a condition is true. Use break to exit early and continue to skip an iteration."},
+{k:["stack","queue","lifo","fifo"],tp:"Data Structures",t:"Stack = LIFO (last in, first out), like a pile of plates: push/pop. Queue = FIFO (first in, first out), like a ticket line: enqueue/dequeue. Both support O(1) insert and remove."},
+{k:["binary search","search"],tp:"Data Structures",t:"Binary search finds an item in a SORTED array by repeatedly checking the middle element and discarding half. Time complexity: O(log n) vs O(n) for linear search."},
+{k:["sort","bubble","big o","complexity"],tp:"Data Structures",t:"Time complexity describes how runtime grows with input size. Bubble sort is O(n²); merge sort and quick sort (average) are O(n log n). Prefer O(n log n) for large data."},
+{k:["join","inner","left join"],tp:"SQL & DBMS",t:"A JOIN combines rows from two tables using a related column.\nINNER JOIN: only matching rows.\nLEFT JOIN: all left rows plus matches.\nExample: SELECT s.name, c.title FROM students s INNER JOIN courses c ON s.cid = c.id;"},
+{k:["primary key","foreign key","key"],tp:"SQL & DBMS",t:"A primary key uniquely identifies each row (unique, not NULL). A foreign key points to a primary key in another table and enforces referential integrity."},
+{k:["normalization","normalisation","1nf","3nf"],tp:"SQL & DBMS",t:"Normalization organizes tables to reduce redundancy. 1NF: atomic values. 2NF: no partial dependency. 3NF: no transitive dependency."},
+{k:["llm","large language","gpt","llama"],tp:"",t:"A Large Language Model is a neural network trained on huge text corpora to predict the next word. This lets it explain concepts, answer questions and generate quizzes in natural language. This tutor uses an LLM to personalize explanations to each learner."},
+{k:["machine learning","ml ","supervised"],tp:"",t:"Machine learning lets computers learn patterns from data. Supervised learning uses labeled examples (e.g. predicting marks), unsupervised learning finds structure in unlabeled data (e.g. clustering students)."},
+{k:["sdg","quality education"],tp:"",t:"SDG 4 aims for inclusive, equitable quality education and lifelong learning for all. AI tutors help by offering 24/7, self-paced support to every learner."}];
+const CHIPS=["Explain recursion with an example","Compare a stack and a queue with real use cases","How does an SQL JOIN work? Show examples","How do large language models work?","Why is binary search O(log n)?"];
+
+let mem=null;
+const load=()=>{try{return JSON.parse(localStorage.getItem("aitutor"))||{users:{},cur:null}}catch(e){return mem||{users:{},cur:null}}};
+const save=()=>{mem=D;try{localStorage.setItem("aitutor",JSON.stringify(D))}catch(e){}};
+let D=load(),view="dash",qz=null,chat=[],reg=false;
+const me=()=>D.users[D.cur];
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("s");setTimeout(()=>t.classList.remove("s"),2200)};
+const mk=n=>({name:n,pw:"",stats:{},hist:[]});
+const acc=t=>{const s=me().stats[t];return s&&s.t?s.c/s.t:null};
+const weakest=()=>{let w=null,m=2;TOPICS.forEach(t=>{const a=acc(t);if(a!==null&&a<m){m=a;w=t}});return w};
+const totals=()=>{let c=0,t=0;Object.values(me().stats).forEach(s=>{c+=s.c;t+=s.t});return{c,t}};
+
+/* ---------- Auth ---------- */
+function authMode(r){reg=r;$("#nm").style.display=r?"block":"none";$("#at").textContent=r?"Create your account":"Welcome back";$("#go").textContent=r?"Register":"Log in";$("#sw").textContent=r?"Have an account? Log in":"New here? Create an account";$("#er").textContent=""}
+$("#sw").onclick=()=>authMode(!reg);
+$("#go").onclick=()=>{
+ const e=$("#em").value.trim().toLowerCase(),p=$("#pw").value,n=$("#nm").value.trim(),er=$("#er");
+ if(!/^\S+@\S+\.\S+$/.test(e))return er.textContent="Enter a valid email.";
+ if(p.length<4)return er.textContent="Password must be at least 4 characters.";
+ if(reg){if(!n)return er.textContent="Please enter your name.";if(D.users[e])return er.textContent="Account already exists.";
+  D.users[e]=Object.assign(mk(n),{pw:btoa(p)})}
+ else if(!D.users[e]||D.users[e].pw!==btoa(p))return er.textContent="Invalid email or password.";
+ D.cur=e;save();enter();
+};
+["em","pw","nm"].forEach(i=>$("#"+i).addEventListener("keydown",e=>{if(e.key==="Enter")$("#go").click()}));
+$("#demo").onclick=()=>{
+ const e="demo@aitutor.edu";
+ if(!D.users[e]){const u=mk("Demo Student");u.pw=btoa("demo");u.stats={"Python":{c:7,t:8},"Data Structures":{c:3,t:8},"SQL & DBMS":{c:5,t:8}};
+  u.hist=[{topic:"Python",s:4,n:4,d:"Mon"},{topic:"Data Structures",s:1,n:4,d:"Tue"},{topic:"SQL & DBMS",s:3,n:4,d:"Wed"},{topic:"Data Structures",s:2,n:4,d:"Thu"}];D.users[e]=u}
+ D.cur=e;save();enter();
+};
+function enter(){$("#auth").style.display="none";$("#app").style.display="block";newChat();qz=null;go("dash")}
+$("#lo").onclick=()=>{D.cur=null;save();$("#app").style.display="none";$("#auth").style.display="flex";$("#pw").value="";authMode(false);toast("Logged out")};
+$("#th").onclick=()=>{const r=document.documentElement,d=r.dataset.theme==="dark"||(r.dataset.theme!=="light"&&matchMedia("(prefers-color-scheme:dark)").matches);r.dataset.theme=d?"light":"dark"};
+document.querySelectorAll("nav [data-v]").forEach(b=>b.onclick=()=>go(b.dataset.v));
+
+/* ---------- Views ---------- */
+function go(v){view=v;document.querySelectorAll("nav [data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));({dash,chat:chatV,quiz:quizV,lab,hist:histV,prog})[v]();window.scrollTo(0,0)}
+const M=()=>$("#main");
+
+function dash(){
+ const u=me(),t=totals(),w=weakest(),a=t.t?Math.round(100*t.c/t.t):0;
+ M().innerHTML=`<h2>${greet()}, ${esc(u.name.split(" ")[0])}</h2><div class="mut">Here's your learning snapshot.</div>
+ <div class="grid">
+  <div class="card stat"><span class="mut">Questions answered</span><b data-n="${t.t}">${t.t}</b></div>
+  <div class="card stat" style="display:flex;align-items:center;gap:14px"><svg class="ring" viewBox="0 0 44 44" width="64" height="64"><circle cx="22" cy="22" r="18" class="rb"/><circle cx="22" cy="22" r="18" class="rf" style="--o:${113.1-1.131*a}"/></svg><div><span class="mut">Accuracy</span><b data-n="${a}" data-s="%">${a}%</b></div></div>
+  <div class="card stat"><span class="mut">Quizzes taken</span><b data-n="${u.hist.length}">${u.hist.length}</b></div>
+  <div class="card stat"><span class="mut">Level ${Math.floor((u.xp||0)/100)+1} · next at ${(Math.floor((u.xp||0)/100)+1)*100} XP</span><b data-n="${u.xp||0}" data-s=" XP">${u.xp||0} XP</b></div><div class="card stat"><span class="mut">Weakest topic</span><b style="font-size:18px;padding-top:6px">${w||"—"}</b></div></div>
+ <div class="card"><h3 style="margin-top:0">📌 Study recommendation</h3>
+  <p>${w?`Your accuracy in <b>${w}</b> is ${Math.round(100*acc(w))}%. Review the concepts with the tutor, then retake a quiz to improve.`:"You haven't taken a quiz yet. Start with one to let the tutor learn your level."}</p>
+  <div class="row"><button id="b1">${w?"Practice "+w:"Take first quiz"}</button><button class="g" id="b2">Ask the tutor${w?" about "+w:""}</button></div></div>
+ <div class="row"><button class="o" id="b3">Adaptive quiz</button><button class="o" id="b4">View progress</button><button class="o" id="b5">🧪 Study Lab</button></div>`;
+ $("#b1").onclick=()=>{go("quiz");startQuiz(w||TOPICS[0])};
+ $("#b2").onclick=()=>{go("chat");if(w)ask("Explain "+w)};
+ $("#b3").onclick=()=>{go("quiz");startQuiz(weakest()||TOPICS[0])};
+ $("#b4").onclick=()=>go("prog");$("#b5").onclick=()=>go("lab");countUp();
+}
+const greet=()=>{const h=new Date().getHours();return h<12?"Good morning":h<17?"Good afternoon":"Good evening"};
+function countUp(){document.querySelectorAll("[data-n]").forEach(el=>{const n=+el.dataset.n,sf=el.dataset.s||"",t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/1000);el.textContent=Math.round(n*(1-Math.pow(1-p,3)))+sf;if(p<1)requestAnimationFrame(f)})(t0)})}
+
+function chatV(){
+ M().innerHTML=`<h2>Ask your tutor</h2><div class="mut">Every question is saved automatically — open past chats anytime.</div>
+ <div class="row" style="margin:12px 0 0"><button class="g" id="nc">＋ New chat</button><button class="o" id="hb">🕘 History (${(me().sessions||[]).length})</button></div>
+ <div class="card" style="margin-top:14px"><div class="row" style="margin:0 0 12px;align-items:center"><select id="md" style="width:auto">${Object.keys(MODES).map(m=>`<option${m===mode?" selected":""}>${m}</option>`).join("")}</select><span class="mut">${SP?"🧠 Advanced AI connected":"Offline mode · limited answers"}</span></div><div id="log"></div>
+ <div class="chips">${CHIPS.map(c=>`<button class="g">${c}</button>`).join("")}</div>
+ <div class="send"><input id="ci" placeholder="Type your question…"><button id="cs">${gen?"⏹ Stop":"Send"}</button><button class="o" id="cc">Clear</button><button class="o" id="cn" title="Save chat as notes">⬇</button></div></div>`;
+ drawLog();
+ document.querySelectorAll(".chips button").forEach(b=>b.onclick=()=>ask(b.textContent));
+ $("#cs").onclick=()=>{if(gen){ab&&ab.abort();return}const v=$("#ci").value.trim();if(v){$("#ci").value="";ask(v)}};$("#md").onchange=e=>{mode=e.target.value};$("#cn").onclick=()=>dl("ai-tutor-chat.md",chat.slice(1).map(m=>(m.r==="u"?"## Q: ":"")+m.t).join("\n\n"));
+ $("#ci").addEventListener("keydown",e=>{if(e.key==="Enter")$("#cs").click()});
+ $("#nc").onclick=()=>{if(gen)return toast("Please wait for the current answer");newChat();chatV();toast("New chat started")};
+ $("#hb").onclick=()=>go("hist");
+ $("#cc").onclick=()=>{if(gen)return toast("Please wait for the current answer");const u=me();u.sessions=(u.sessions||[]).filter(x=>x.id!==sid);save();newChat();chatV();toast("Chat cleared")};
+}
+function drawLog(){const l=$("#log");if(!l)return;if(gen)T.shown=T.raw.length;l.innerHTML=chat.map(m=>`<div class="m ${m.r}${m.seen?" old":""}${gen&&m===chat[chat.length-1]?" live":""}">${m.t==="Thinking…"?'<span class="dots"><b></b><b></b><b></b></span>':(m.r==="b"?md(m.t):esc(m.t))}${m.q?`<div class="row"><button class="g qb" data-t="${m.q}">Quiz me on ${m.q}</button></div>`:""}</div>`).join("");
+ l.querySelectorAll(".qb").forEach(b=>b.onclick=()=>{go("quiz");startQuiz(b.dataset.t)});chat.forEach(m=>m.seen=true);l.scrollTop=l.scrollHeight}
+function kbAsk(text){
+ setTimeout(()=>{
+  const q=text.toLowerCase()+" ";let best=null,sc=0;
+  KB.forEach(e=>{const s=e.k.filter(k=>q.includes(k)).length;if(s>sc){sc=s;best=e}});
+  TOPICS.forEach(t=>{if(!best&&q.includes(t.toLowerCase().split(" ")[0])){best={t:`Let's work on ${t}. Ask me a specific question (for example from the suggestions) or take a quiz to test yourself.`,tp:t}}});
+  let r;
+  if(best){r={r:"b",t:best.t,q:best.tp||null};if(best.tp&&weakest()===best.tp)r.t+="\n\n💡 This is currently one of your weaker areas — a short quiz will help it stick."}
+  else r={r:"b",t:"I'm not sure about that yet. Try asking about functions, lists vs tuples, stacks and queues, binary search, SQL joins, keys, normalization, or LLMs."};
+  chat[chat.length-1]=r;drawLog();persist();
+ },500);
+}
+
+function quizV(){
+ if(qz&&qz.done)return result();
+ if(qz)return question();
+ M().innerHTML=`<h2>Quiz</h2><div class="mut">Choose a topic, or let the tutor pick your weakest one.</div>
+ <div class="card" style="margin-top:14px"><label class="mut">Topic</label>
+ <select id="ts"><option value="__a">Adaptive (recommended)</option>${TOPICS.map(t=>`<option>${t}</option>`).join("")}</select>
+ <div class="row"><button id="qs">Start quiz</button></div></div>`;
+ $("#qs").onclick=()=>{const v=$("#ts").value;startQuiz(v==="__a"?(weakest()||TOPICS[0]):v)};
+}
+function startQuiz(t){qz={topic:t,qs:[...QB[t]].sort(()=>Math.random()-.5),i:0,s:0,sel:null,done:false,wrong:[]};question()}
+function question(){
+ const x=qz.qs[qz.i];
+ M().innerHTML=`<div class="mut">${qz.topic} · Question ${qz.i+1} of ${qz.qs.length}</div>
+ <div class="bar"><i style="width:${100*qz.i/qz.qs.length}%"></i></div>
+ <div class="card"><h3 style="margin-top:0">${esc(x.q)}</h3>
+ ${x.o.map((o,i)=>`<button class="opt" data-i="${i}"><kbd>${i+1}</kbd>${esc(o)}</button>`).join("")}
+ <div id="fb"></div></div><div class="mut" style="margin-top:14px">Tip: press 1–4 to answer, Enter for next</div>`;
+ document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.i));
+}
+function pick(i){
+ if(qz.sel!==null)return;qz.sel=i;const x=qz.qs[qz.i],ok=i===x.a,st=me().stats;
+ st[qz.topic]=st[qz.topic]||{c:0,t:0};st[qz.topic].t++;if(ok){st[qz.topic].c++;qz.s++;me().xp=(me().xp||0)+10}else qz.wrong.push(x.q);save();
+ document.querySelectorAll(".opt").forEach((b,k)=>{if(k===x.a)b.classList.add("ok");else if(k===i)b.classList.add("no")});
+ const last=qz.i===qz.qs.length-1;
+ $("#fb").innerHTML=`<p><b>${ok?"✅ Correct!":"❌ Not quite."}</b> ${esc(x.e)}</p><div class="row" style="margin-top:0"><button id="nx">${last?"See results":"Next question"}</button>${ok?"":'<button class="g" id="ex">🧠 Explain deeper</button>'}</div>`;
+ if($("#ex"))$("#ex").onclick=()=>{go("chat");ask("Explain this in depth, and why the correct answer is '"+x.o[x.a]+"': "+x.q)};
+ $("#nx").onclick=()=>{if(last){me().hist.push({topic:qz.topic,s:qz.s,n:qz.qs.length,d:new Date().toLocaleDateString()});save();qz.done=true;result()}else{qz.i++;qz.sel=null;question()}};
+}
+function result(){
+ const p=Math.round(100*qz.s/qz.qs.length),msg=p>=75?"Excellent work! You've got a strong grasp of this topic.":p>=50?"Good effort — review the explanations and try again.":"This topic needs more practice. Ask the tutor to explain it, then retry.";
+ M().innerHTML=`<div class="card" style="text-align:center"><div class="trophy">${p>=75?"🏆":p>=50?"👍":"📚"}</div>
+ <h2>${qz.s} / ${qz.qs.length} correct (${p}%)</h2><p>${msg}</p>
+ <div class="row" style="justify-content:center">${qz.wrong.length?'<button id="r5">🧠 Review my mistakes</button>':""}<button id="r1">Retry</button><button class="g" id="r2">Ask the tutor</button><button class="o" id="r3">New quiz</button><button class="o" id="r4">Dashboard</button></div></div>`;
+ const t=qz.topic,wr=qz.wrong;if(wr.length)$("#r5").onclick=()=>{go("chat");ask("I got these questions wrong in my "+t+" quiz. Explain each concept clearly with examples:\n- "+wr.join("\n- "))};
+ $("#r1").onclick=()=>startQuiz(t);$("#r2").onclick=()=>{go("chat");ask("Explain "+t)};$("#r3").onclick=()=>{qz=null;go("quiz")};$("#r4").onclick=()=>{qz=null;go("dash")};
+}
+
+function prog(){
+ const u=me();
+ M().innerHTML=`<h2>Your progress</h2><div class="mut">Accuracy per topic, based on all answers.</div>
+ <div class="card" style="margin-top:14px">${TOPICS.map(t=>{const a=acc(t),s=u.stats[t];return `<div><b>${t}</b> <span class="mut">${s?`${s.c}/${s.t} correct`:"not attempted"}</span><div class="bar"><i style="width:${a===null?0:Math.round(a*100)}%"></i></div></div>`}).join("")}</div>
+ <div class="card" style="margin-top:14px"><h3 style="margin-top:0">Quiz history</h3>
+ ${u.hist.length?`<table><tr><th>Date</th><th>Topic</th><th>Score</th></tr>${[...u.hist].reverse().map(h=>`<tr><td>${h.d}</td><td>${h.topic}</td><td>${h.s}/${h.n}</td></tr>`).join("")}</table>`:`<p class="mut">No quizzes yet.</p>`}
+ <div class="row"><button class="o" id="rs">Reset progress</button></div></div>`;
+ $("#rs").onclick=()=>{if(confirm("Reset all your progress?")){u.stats={};u.hist=[];save();prog();toast("Progress reset")}};
+}
+
+/* ---------- AI features ---------- */
+const greeting=()=>({r:"b",t:"Hi "+me().name.split(" ")[0]+"! I'm your AI Tutor. Ask me anything about Python, Data Structures, SQL, or AI — pick a style from the dropdown, or tap a suggestion below.",seen:true});
+function newChat(){chat=[greeting()];sid=null}
+function persist(){
+ if(chat.length<2||!me())return;const u=me();u.sessions=u.sessions||[];
+ let s=u.sessions.find(x=>x.id===sid);
+ if(!s){sid=Date.now();s={id:sid,title:"",ts:sid,msgs:[]};u.sessions.unshift(s)}
+ s.title=(chat.find(m=>m.r==="u")||{t:"New chat"}).t.slice(0,60);s.ts=Date.now();
+ s.msgs=chat.slice(1).filter(m=>m.t!=="Thinking…").map(m=>({r:m.r,t:m.t,q:m.q||null}));save();
+ const hb=$("#hb");if(hb)hb.textContent="🕘 History ("+u.sessions.length+")";
+}
+function openSess(id){
+ if(gen)return toast("Please wait for the current answer");
+ const s=(me().sessions||[]).find(x=>x.id===id);if(!s)return;
+ chat=[greeting(),...s.msgs.map(m=>({...m,seen:true}))];sid=id;go("chat");toast("Chat loaded");
+}
+
+let sid=null,raf=0,SP=null,ab=null,gen=false,mode="Explain",labTab="Quiz",lastOut="";
+if(window.claude&&claude.use)claude.use("sample").then(s=>{SP=s}).catch(()=>{});
+const MODES={"Explain":"balanced and step-by-step","Simple (ELI5)":"very simple language with everyday analogies, no jargon","Deep dive":"advanced and rigorous: internals, complexity, edge cases, trade-offs","Exam answer":"a crisp structured answer a student could write in an exam: definition, key points, small example"};
+const level=()=>{const t=totals(),a=t.t?t.c/t.t:.5;return a<.5?"beginner":a<.8?"intermediate":"advanced"};
+const SYS=()=>`You are AI Tutor, an expert, encouraging university teacher of Python, data structures, algorithms, SQL/DBMS, AI/ML and general computer science. Answer thoroughly and never reply with a single line to a non-trivial question. Structure: (1) a short intuition, (2) a step-by-step explanation, (3) a concrete worked example or code in fenced blocks, (4) common mistakes or tips, (5) a short "Check yourself" question. Use **bold** for key terms and "- " bullets. Style: ${MODES[mode]}. Learner: ${me().name}, level ${level()}, weakest topic: ${weakest()||"unknown"}.`;
+const md=s=>esc(s).replace(/```\w*\n?([\s\S]*?)```/g,"<pre><code>$1</code></pre>").replace(/`([^`\n]+)`/g,"<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>").replace(/^#{1,4} (.+)$/gm,'<b class="h">$1</b>');
+const flush=fn=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;fn()})};
+function stream(bot){const l=$("#log");if(!l||!l.lastElementChild)return;const near=l.scrollHeight-l.scrollTop-l.clientHeight<90;l.lastElementChild.className="m b old live";l.lastElementChild.innerHTML=md(bot.t);if(near)l.scrollTop=l.scrollHeight}
+const busy=on=>{gen=on;if(!on){T.on=false;cancelAnimationFrame(raf);raf=0}const b=$("#cs");if(b)b.textContent=on?"⏹ Stop":"Send"};
+const topicOf=s=>TOPICS.find(t=>s.toLowerCase().includes(t.toLowerCase().split(" ")[0]))||null;
+const T={raw:"",shown:0,births:[],fin:false,on:false,res:null,get:null},DUR=650;
+const fix=t=>{if((t.match(/```/g)||[]).length%2)t+="\n```";else if((t.match(/`/g)||[]).length%2)t+="`";if((t.match(/\*\*/g)||[]).length%2)t+="**";return t};
+function typeStart(get){Object.assign(T,{raw:"",shown:0,births:[],fin:false,on:true,res:null,get});requestAnimationFrame(tick)}
+const typeEnd=()=>new Promise(res=>{T.fin=true;T.res=res;if(!T.on)res()});
+function tick(){
+ if(!T.on)return;const len=T.raw.length;
+ if(T.shown<len){T.shown=Math.min(len,T.shown+Math.max(1,Math.ceil((len-T.shown)/30)));paint()}
+ else if(T.fin){T.on=false;T.res&&T.res();return}
+ requestAnimationFrame(tick);
+}
+function paint(){
+ const el=T.get&&T.get();if(!el||!el.isConnected)return;
+ const l=$("#log"),near=l?l.scrollHeight-l.scrollTop-l.clientHeight<90:false;
+ const box=document.createElement("div");box.innerHTML=md(fix(T.raw.slice(0,T.shown)));
+ let idx=0,nw=0;const now=performance.now();
+ (function walk(n){[...n.childNodes].forEach(c=>{
+  if(c.nodeType===3){
+   const f=document.createDocumentFragment();let pl="";const fl=()=>{if(pl){f.appendChild(document.createTextNode(pl));pl=""}};
+   for(const ch of c.nodeValue){
+    const b=T.births[idx]===undefined?(T.births[idx]=now+nw++*16):T.births[idx];idx++;
+    if(now-b>DUR)pl+=ch;else{fl();const s=document.createElement("span");s.className="c";s.style.animationDelay=(b-now)+"ms";s.textContent=ch;f.appendChild(s)}
+   }
+   fl();c.replaceWith(f);
+  }else walk(c);
+ })})(box);
+ if(el.classList.contains("m"))el.className="m b old live";
+ el.replaceChildren(...box.childNodes);
+ if(near&&l)l.scrollTop=l.scrollHeight;
+}
+function histV(){
+ M().innerHTML=`<h2>Chat history</h2><div class="mut">Every question you've asked, saved session by session. Open one to continue it.</div>
+ <div class="card" style="margin-top:14px"><input id="hq" placeholder="Search your past chats…"><div id="hl" style="margin-top:10px"></div><div class="row"><button class="g" id="hn">＋ Start new chat</button></div></div>`;
+ const draw=()=>{
+  const q=$("#hq").value.toLowerCase(),L=(me().sessions||[]).filter(x=>!q||x.msgs.some(m=>m.t.toLowerCase().includes(q))||x.title.toLowerCase().includes(q));
+  $("#hl").innerHTML=L.length?L.map(x=>`<div class="hi${x.id===sid?" cur":""}" data-id="${x.id}"><div><b>${esc(x.title)}</b><div class="mut">${new Date(x.ts).toLocaleString()} · ${x.msgs.filter(m=>m.r==="u").length} question(s)</div></div><button class="o hd" data-id="${x.id}" title="Delete chat">🗑</button></div>`).join(""):`<p class="mut">No saved chats${q?" match your search":" yet — ask the tutor something!"}</p>`;
+  $("#hl").querySelectorAll(".hi").forEach(e=>e.onclick=ev=>{if(!ev.target.closest(".hd"))openSess(+e.dataset.id)});
+  $("#hl").querySelectorAll(".hd").forEach(b=>b.onclick=()=>{const u=me(),id=+b.dataset.id;if(id===sid&&gen)return toast("Wait for the answer to finish");u.sessions=u.sessions.filter(x=>x.id!==id);if(id===sid)newChat();save();toast("Chat deleted");draw()});
+ };
+ $("#hq").oninput=draw;$("#hn").onclick=()=>{if(gen)return toast("Please wait for the current answer");newChat();go("chat")};draw();
+}
+async function dl(name,data){try{const d=window.claude&&await claude.use("downloads");if(!d)return toast("Saving isn't available here");await d.save({filename:name,data});toast("Saved ✓")}catch(e){toast("Save cancelled")}}
+function ask(text){
+ if(gen)return toast("Please wait for the current answer");
+ if(!SP){chat.push({r:"u",t:text},{r:"b",t:"Thinking…"});drawLog();return kbAsk(text)}
+ askLLM(text);
+}
+async function askLLM(text){
+ chat.push({r:"u",t:text},{r:"b",t:"Thinking…"});drawLog();persist();busy(true);ab=new AbortController();typeStart(()=>{const l=$("#log");return l&&l.lastElementChild});
+ const turns=chat.slice(1,-1).slice(-10).map(m=>({role:m.r==="u"?"user":"assistant",content:m.t}));
+ while(turns.length&&turns[0].role!=="user")turns.shift();
+ turns[0].content=SYS()+"\n\nStudent: "+turns[0].content;
+ const bot=chat[chat.length-1];
+ try{const r=await SP(turns,{modelTier:"complex",cache:false,signal:ab.signal,onText:({text})=>{bot.t=text;T.raw=text}});bot.t=r.text;T.raw=r.text;await typeEnd();bot.q=topicOf(text+" "+r.text)}
+ catch(e){
+  if(e&&e.code!=="cancelled")T.on=false;
+  if(e&&e.code==="cancelled"){bot.t=(e.text||"")+"\n\n[stopped]";T.raw=bot.t;await typeEnd()}
+  else if(e&&e.code==="not_granted"){bot.t="AI access was declined, so I'm switching to basic mode.";SP=null}
+  else{bot.t="Thinking…";busy(false);return kbAsk(text)}
+ }
+ busy(false);drawLog();persist();
+}
+const LAB={"Quiz":["Any topic, e.g. Recursion, Normalization, Neural networks","Generate AI quiz"],"Flashcards":["Topic, e.g. SQL joins","Create flashcards"],"Study Plan":["Your goal, e.g. Learn SQL in 7 days, 1 hour a day","Build my plan"],"Summarizer":["Paste your notes or any paragraph here…","Summarize & find key points"]};
+function lab(){
+ const c=LAB[labTab];
+ M().innerHTML=`<h2>Study Lab</h2><div class="mut">AI tools that build quizzes, flashcards, plans and summaries for anything you want to learn.</div>
+ <div class="card" style="margin-top:14px"><div class="chips" style="margin:0 0 14px">${Object.keys(LAB).map(k=>`<button class="${k===labTab?"":"g"}" data-k="${k}">${k}</button>`).join("")}</div>
+ ${labTab==="Summarizer"?`<textarea id="li" rows="6" placeholder="${c[0]}"></textarea>`:`<input id="li" placeholder="${c[0]}">`}
+ <div class="row"><button id="lg">${c[1]}</button></div></div><div id="lout" style="margin-top:14px"></div>`;
+ document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{labTab=b.dataset.k;lab()});
+ $("#lg").onclick=labGo;$("#li").addEventListener("keydown",e=>{if(e.key==="Enter"&&labTab!=="Summarizer")labGo()});
+}
+async function labGo(){
+ const v=$("#li").value.trim(),o=$("#lout");if(!v)return toast("Type something first");
+ if(!SP)return o.innerHTML=`<div class="card">The AI model isn't available in this view. Open this page in Claude to use the Study Lab.</div>`;
+ o.innerHTML=`<div class="card"><span class="dots"><b></b><b></b><b></b></span> Working on it…</div>`;$("#lg").disabled=true;
+ const O={modelTier:"complex",cache:false};
+ try{
+  if(labTab==="Quiz"){
+   const j=(await SP.json(`Write 5 multiple-choice questions about "${v}" for a ${level()} college student. Return ONLY a JSON array: [{"q":"question","o":["A","B","C","D"],"a":correct index 0-3,"e":"2-sentence explanation"}]`,O)).filter(x=>x&&x.q&&Array.isArray(x.o)&&x.o[x.a]!==undefined);
+   if(!j.length)throw 0;QB["AI: "+v]=j;go("quiz");startQuiz("AI: "+v);return}
+  if(labTab==="Flashcards"){
+   const j=await SP.json(`Create 8 study flashcards about "${v}" for a ${level()} student. Return ONLY a JSON array: [{"f":"front: a term or question","b":"back: clear answer in 1-2 sentences"}]`,O);
+   o.innerHTML=`<div class="mut" style="margin-bottom:10px">Tap a card to flip it.</div><div class="grid" style="margin-top:0">${j.map(c=>`<div class="fc"><div class="fi"><div class="ff">${esc(c.f)}</div><div class="fb">${esc(c.b)}</div></div></div>`).join("")}</div>`;
+   document.querySelectorAll(".fc").forEach(c=>c.onclick=()=>c.classList.toggle("flip"));lastOut=j.map(c=>`**${c.f}**\n${c.b}`).join("\n\n");
+  }else{
+   const p=labTab==="Study Plan"?`Create a detailed, realistic study plan for this goal: "${v}". Learner level: ${level()}. Use "## Day N: title" headings, bullet tasks with time estimates, one practice exercise per day, and a final milestone self-test.`:`Summarize these notes for a student. Use the sections "## Summary" (4-5 sentences), "## Key points" (bullets) and "## Likely exam questions" (5 questions). Notes:\n${v}`;
+   typeStart(()=>o.querySelector(".ans"));const r=await SP(p,{...O,onText:({text})=>{if(!T.raw)o.innerHTML='<div class="card ans live"></div>';T.raw=text}});if(!o.querySelector(".ans"))o.innerHTML='<div class="card ans live"></div>';T.raw=r.text;await typeEnd();lastOut=r.text;o.innerHTML=`<div class="card ans">${md(r.text)}</div>`}
+  o.insertAdjacentHTML("beforeend",`<div class="row"><button class="g" id="sv">⬇ Save as notes</button><button class="o" id="dt">💬 Discuss with tutor</button></div>`);
+  $("#sv").onclick=()=>dl("ai-tutor-"+labTab.toLowerCase().replace(" ","-")+".md",lastOut);$("#dt").onclick=()=>{go("chat");ask("Help me go deeper on this:\n"+lastOut.slice(0,1500))};
+ }catch(e){T.on=false;o.innerHTML=`<div class="card">Sorry, that didn't work${e&&e.code==="not_granted"?" — AI access was declined":""}. Please try again.</div>`}
+ const b=$("#lg");if(b)b.disabled=false;
+}
+document.addEventListener("keydown",e=>{if(view!=="quiz"||!qz||qz.done||/INPUT|SELECT/.test(e.target.tagName))return;
+ if(/^[1-4]$/.test(e.key)&&qz.qs[qz.i].o[e.key-1]!==undefined)pick(+e.key-1);else if(e.key==="Enter"&&$("#nx"))$("#nx").click()});
+if(D.cur&&D.users[D.cur])enter();
+</script>
+</body>
+</html>
